@@ -50,6 +50,7 @@ shared proxy. It is specific enough to hand to an LLM with the target repository
   | 3086 | learn-anything | HTTP, loopback only unless a standalone LIVE run widens it |
   | 3087 | dishly | HTTP, loopback only unless a standalone LIVE run widens it |
   | 3088 | server-health | HTTP, loopback only unless a standalone LIVE run widens it |
+  | 3089 | url-short | HTTP, loopback only unless a standalone LIVE run widens it |
   | 5434 | sink-mailer | Postgres, source-restricted |
   | 5436 | baby-sign-language | Postgres, source-restricted, TLS + pg_hba |
   | 5437 | brains-v2-scraper | Postgres, source-restricted |
