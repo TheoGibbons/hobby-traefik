@@ -46,6 +46,18 @@ services:
       # the permissions itself. Losing it means re-issuing every certificate,
       # and Let's Encrypt rate-limits duplicates to 5 per week.
       - letsencrypt:/letsencrypt
+      # The access log (traefik.yml), kept three weeks by
+      # scripts/rotate-access-log.sh. deploy.sh creates the folder first, so it
+      # belongs to the deploying user and the nightly job can move and delete
+      # Traefik's files in it.
+      - ./logs:/var/log/traefik
+    # Traefik's own log, not the access log: capped at three files of 10 MB, so
+    # it can neither fill the disk nor be kept indefinitely.
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
     networks:
       - traefik-public
 

@@ -52,9 +52,19 @@ fi
 # proxy is deployed first on every server. A no-op once the pinned version is in.
 bash scripts/install-docker-rollout.sh
 
-# Weekly Docker cleanup and stale-certificate pruning. Also host-wide, and
-# rewritten in place on every deploy.
+# Nightly access-log rotation, weekly Docker cleanup and stale-certificate
+# pruning. Also host-wide, and rewritten in place on every deploy.
 bash scripts/install-cron.sh
+
+# The access log's folder, mounted into Traefik. Made here, before Compose would
+# make it as root, so that it belongs to this user and the nightly
+# rotate-access-log.sh can move and delete the files Traefik writes in it.
+mkdir -p logs
+if [[ ! -w logs ]]; then
+  echo "$repo_dir/logs is not writable by $(id -un), so its access logs could not be rotated or deleted." >&2
+  echo "Fix with: sudo chown $(id -un): $repo_dir/logs" >&2
+  exit 1
+fi
 
 # Ignore any accidentally copied local .env file: production always uses the
 # base Compose file and its public 80/443 defaults.

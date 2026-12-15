@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Installs the host's weekly maintenance jobs into the deploying user's crontab.
+# Installs the host's maintenance jobs into the deploying user's crontab.
 # Idempotent: the block between the markers is replaced on every run, and the
 # rest of the crontab is left alone. Run by deploy.sh.
+#
+# Every night:
+#   00:00  rotate-access-log.sh    a new access log for the day; days past
+#                                  three weeks deleted
 #
 # Sundays, at a quiet hour:
 #   04:00  docker-cleanup.sh       build cache and untagged images
@@ -17,6 +21,7 @@ begin='# BEGIN hobby-traefik (managed by scripts/install-cron.sh)'
 end='# END hobby-traefik'
 
 block="$begin
+0 0 * * * bash $repo_dir/scripts/rotate-access-log.sh 2>&1 | logger -t hobby-traefik
 0 4 * * 0 bash $repo_dir/scripts/docker-cleanup.sh 2>&1 | logger -t hobby-traefik
 15 4 * * 0 bash $repo_dir/scripts/prune-stale-certs.sh 2>&1 | logger -t hobby-traefik
 $end"

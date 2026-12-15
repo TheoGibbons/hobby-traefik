@@ -79,6 +79,14 @@ ping:
 log:
   level: INFO
 
-# One line per request. Useful while setting a new app up; comment it out if the
-# volume gets tiresome.
-accessLog: {}
+# One line per request, in the common log format: the client's address, the
+# time, the request, its status and size, the referrer and the user agent.
+#
+# Written to a file, not to the container's output, so that it is kept for a set
+# time: three weeks. On the host it is logs/access.log in this checkout, and
+# scripts/rotate-access-log.sh starts a new file each night and deletes the
+# days past three weeks. Applications quote this period on their privacy pages:
+# change them with it, and do not turn the log back to the container's output,
+# which Docker would keep with no time limit.
+accessLog:
+  filePath: /var/log/traefik/access.log

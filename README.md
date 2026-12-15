@@ -163,7 +163,9 @@ scripts/up-local.sh        creates the network and starts local Traefik
 scripts/deploy.sh          pulls and safely updates the proxy on the server
 scripts/install-docker-rollout.sh
                            pinned, checksummed zero-downtime deploy plugin
-scripts/install-cron.sh    installs the weekly jobs below; run by deploy.sh
+scripts/install-cron.sh    installs the jobs below; run by deploy.sh
+scripts/rotate-access-log.sh
+                           nightly: a new access log; days past three weeks deleted
 scripts/docker-cleanup.sh  weekly: old build cache and untagged images
 scripts/prune-stale-certs.sh
                            weekly: certificates for hostnames no longer served
@@ -195,12 +197,22 @@ ssh -L 8080:localhost:8080 ubuntu@your-server
 
 Then open <http://localhost:8080/dashboard/>.
 
-`scripts/deploy.sh` installs two weekly jobs into the deploying user's crontab,
-both on Sunday mornings with output in `journalctl -t hobby-traefik`:
+The access log, one line per request (client address, time, request, status,
+referrer, user agent), is `logs/access.log` in this checkout on the server:
+`tail -f logs/access.log` to watch it. It is kept for **three weeks**: each night the
+day just ended moves to `logs/access-YYYY-MM-DD.log` (compressed the night after), and
+days past three weeks are deleted. Applications quote that period on their privacy
+pages, so change them with it. `docker compose logs traefik` now shows only Traefik's
+own log, which Docker caps at three files of 10 MB.
 
-- **04:00 `scripts/docker-cleanup.sh`** removes build cache older than a week and
+`scripts/deploy.sh` installs one nightly and two weekly jobs into the deploying
+user's crontab, with output in `journalctl -t hobby-traefik`:
+
+- **Nightly, 00:00 `scripts/rotate-access-log.sh`** starts the day's access log and
+  deletes the days past three weeks.
+- **Sundays, 04:00 `scripts/docker-cleanup.sh`** removes build cache older than a week and
   untagged images. It never touches volumes or stopped containers.
-- **04:15 `scripts/prune-stale-certs.sh`** removes certificates for hostnames no
+- **Sundays, 04:15 `scripts/prune-stale-certs.sh`** removes certificates for hostnames no
   application serves any more, from removed applications or changed URLs.
   Traefik otherwise keeps renewing them, and every renewal fails once the DNS
   record is gone. A certificate goes only when no router uses its hostname
