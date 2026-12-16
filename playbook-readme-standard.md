@@ -9,13 +9,57 @@ The goal is narrow and worth stating plainly: **a developer who reads only this
 project's README knows the exact commands to run.** Not "understands the
 architecture" — knows what to type.
 
+Before any of that, the README answers a visitor's question: how do I start using
+this?
+
 Use [templates/README.skeleton.md](templates/README.skeleton.md) as the starting
 point for a new project.
 
+## The top of the README
+
+This part applies to every repository, deployable or not. The README opens in this
+order:
+
+1. **`# Project name`**
+2. **A description of a few lines at most.** What it is and who it is for. Anything
+   longer moves to `## What it is`, after the deploy sections.
+3. **A start section**, named for what the reader does with the project:
+
+   | Heading | For |
+   |---|---|
+   | `## Use it` | A hosted site, browser app or API |
+   | `## Download` | Something installed: a desktop or Android app, an addon, a mod |
+   | `## Install` | A library or package, with its install command |
+
+   Each link carries a very short note on what it points at. With two or more links,
+   use a bullet list: GitHub joins consecutive lines into one paragraph. Link
+   `releases/latest` rather than a versioned asset, whose name changes with every
+   release. Leave the section out only where there is nothing to start: a proxy or a
+   back-end service nobody opens.
+4. **`## Repo`**, holding the repository's bare URL. It looks redundant on GitHub, but
+   a cloned copy has no other way back to its source, and a bare URL reads cleanly as
+   plain text.
+
+```markdown
+# <Project name>
+
+<A few lines: what it is and who it is for.>
+
+## Use it
+
+- https://www.example.com — the app
+- [API](#api) — endpoints and examples
+
+## Repo
+
+https://github.com/<owner>/<repo>
+```
+
+The deploy sections follow, where the project has them, then everything else.
+
 ## The five sections
 
-These H2 headings come first, in this order, immediately after the project title and
-a one-paragraph description of what the project is:
+These H2 headings come next, in this order, immediately after `## Repo`:
 
 ```markdown
 ## Deploying to LIVE

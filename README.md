@@ -9,14 +9,14 @@ This repository is also the store of runbooks the other projects follow:
 
 | Document | Purpose |
 |---|---|
-| [playbook-traefik-integration.md](playbook-traefik-integration.md) | Adding a project to the shared proxy: overlays, ports, an optional password gate, required variables, line endings; and removing one |
+| [playbook-traefik-integration.md](playbook-traefik-integration.md) | Adding a project to the shared proxy: overlays, ports, an optional password gate, a bare-domain redirect, required variables, line endings; and removing one |
 | [playbook-zero-downtime-deploys.md](playbook-zero-downtime-deploys.md) | Making a project's LIVE deploy swap releases without taking the site down |
-| [playbook-readme-standard.md](playbook-readme-standard.md) | The five deployment sections every project README carries |
+| [playbook-readme-standard.md](playbook-readme-standard.md) | How every project README opens: a short description, the link to start using it, the repo link, then the five deployment sections |
 | [templates/README.skeleton.md](templates/README.skeleton.md) | Fill-in-the-blanks README for a new project |
 
-Application repositories stay usable without this stack. Their default
-`docker compose up` path publishes a loopback port; Traefik networking and labels live
-in an optional overlay used only by our infrastructure.
+## Repo
+
+https://github.com/TheoGibbons/hobby-traefik
 
 ## Deploying to LIVE
 
@@ -153,6 +153,10 @@ One proxy per machine, owned here, so that adding an application never means edi
 this repository. Traefik discovers applications by watching Docker for containers
 wearing routing labels; nothing in this directory changes when an application is added,
 removed or redeployed.
+
+Application repositories stay usable without this stack. Their default
+`docker compose up` path publishes a loopback port; Traefik networking and labels live
+in an optional overlay used only by our infrastructure.
 
 ```text
 docker-compose.yml         shared proxy service (production defaults)

@@ -1,7 +1,20 @@
 # <Project name>
 
-<One paragraph: what this is and who it is for. No history, no architecture — the
-reader is here to deploy it.>
+<A few lines at most: what this is and who it is for. Anything longer goes under
+"What it is", below the deploy sections.>
+
+## Use it
+
+<Name this section for what the reader does: "Use it" for a hosted site, browser app
+or API; "Download" for an installed app, addon or mod; "Install" for a library. A
+very short note beside each link. Bullets once there are two or more links. Delete
+the section only if there is nothing to start, such as a back-end service.>
+
+- <https://www.example.com> — <what the link opens>
+
+## Repo
+
+https://github.com/<owner>/<repo>
 
 ## Deploying to LIVE
 

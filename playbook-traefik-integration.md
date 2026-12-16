@@ -234,6 +234,59 @@ Things to watch:
   `Authorization` header, such as bearer tokens for an API, cannot sit behind
   it: the header holds one credential, and the gate consumes it.
 
+## Bare domain redirect
+
+A site that lives at `www.example.com` should also answer at `example.com`, with a
+permanent redirect to `www.` that keeps the path and query. A DNS record alone is
+not enough: a host no router matches gets Traefik's 404. Add a second router to
+`docker-compose.prod.yml` whose only job is the redirect:
+
+```yaml
+# docker-compose.prod.yml
+services:
+  app:
+    labels:
+      traefik.http.routers.my-app-apex.rule: 'Host(`${APEX_HOST:?Set APEX_HOST in .env}`)'
+      traefik.http.routers.my-app-apex.entrypoints: websecure
+      traefik.http.routers.my-app-apex.tls: 'true'
+      traefik.http.routers.my-app-apex.tls.certresolver: letsencrypt
+      traefik.http.routers.my-app-apex.middlewares: my-app-apex
+      # Never reached, because the middleware redirects every request, but a
+      # router without a service is a configuration error.
+      traefik.http.routers.my-app-apex.service: my-app
+      # $${1} is a literal ${1} for Traefik: Compose eats a single $.
+      traefik.http.middlewares.my-app-apex.redirectregex.regex: '^https?://[^/]+/(.*)'
+      traefik.http.middlewares.my-app-apex.redirectregex.replacement: 'https://${APP_HOST:?Set APP_HOST in .env}/$${1}'
+      traefik.http.middlewares.my-app-apex.redirectregex.permanent: 'true'
+```
+
+Then:
+
+- **Add an A record for the bare domain** pointing at the instance, before the
+  deploy. The router gets its own Let's Encrypt certificate, and the HTTP-01
+  challenge needs the name to resolve here, the same rule as `APP_HOST`. Without a
+  certificate, the browser warns before it ever sees the redirect.
+- **Set `APEX_HOST` in the server's `.env` before pushing.** It is required, so a
+  push that arrives first fails at `docker compose config` and leaves the old
+  release serving. Ship it in `.env.production.example` with the real value, and
+  name it in the README's LIVE block beside `APP_HOST`.
+- **A second router, not a second `Host()`.** A rule matching both names serves
+  the site on both, which splits it across two URLs.
+- **Unescape `$$` when comparing labels.** A deploy script that compares the live
+  container's routing labels against `docker compose config`, to decide whether to
+  drain, sees `$${1}` in one and `${1}` in the other. Pipe the config side through
+  `sed 's/\$\$/$/g'` first, or every deploy looks like a routing change and skips
+  the drain.
+- **Keep API examples on `www.`** A permanent redirect is fine for browsers, but
+  many HTTP clients don't follow one for a `POST`, or retry it as a `GET`.
+
+Check it with:
+
+```bash
+curl -sI 'https://example.com/some/path?x=1' | grep -i '^location'
+# location: https://www.example.com/some/path?x=1
+```
+
 ## Commands
 
 Standalone users need only:
@@ -509,6 +562,8 @@ bash ~/projects/hobby-traefik/scripts/prune-stale-certs.sh
 - The standalone localhost URL works without Traefik running.
 - The local `*.localhost` URL works through Traefik.
 - HTTP redirects to HTTPS and the health endpoint succeeds in production.
+- With a bare domain redirect, `https://<APEX_HOST>/path?x=1` returns `301` to
+  `https://<APP_HOST>/path?x=1`.
 - With a password gate, the production URL returns `401` without credentials
   and `200` with `curl -u <user>:<password>`, and the local `*.localhost` URL
   asks for none.
