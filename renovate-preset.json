@@ -57,9 +57,10 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Any database update restarts the database, so a person picks the moment",
+      "description": "A new minor of these can change the stored data for good. A postgres minor is only fixes",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["postgres", "mysql", "mariadb", "redis"],
+      "matchPackageNames": ["mysql", "mariadb", "redis"],
+      "matchUpdateTypes": ["minor"],
       "groupName": "database image",
       "automerge": false,
       "dependencyDashboardApproval": true

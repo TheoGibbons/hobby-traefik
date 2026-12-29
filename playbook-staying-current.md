@@ -27,7 +27,7 @@ when that stops.
 | Security fix | Straight away; merged when CI passes. A pull request if it is a major version |
 | Major version | Listed on the Dependency Dashboard until a person ticks it |
 | Minor version of Python, Traefik or anything before 1.0 | The same |
-| Any database image | The same, because it restarts the database |
+| Minor version of MySQL, MariaDB or Redis | The same, because it can change the stored data for good |
 
 **A pull request means something needs you.** Everything else merges without one. You
 get one only when CI fails on an update, or when a security fix is too big to merge by
@@ -42,6 +42,10 @@ be ignored until server-health says a version has reached its end of life.
   deploys.
 - **No CI, no auto-merge.** Renovate merges only after a status check has passed. A
   repository without one gets a pull request that waits for a person.
+- **Small database updates merge too**, and restart the database for a few seconds. Use an
+  `-alpine` tag, or name the Debian release: `postgres:17-trixie`, not `postgres:17`. The
+  bare tag moves to a new Debian release one day, which sorts text differently and can
+  corrupt indexes without an error.
 - **A database major version needs a dump and restore**, not only a new tag. The new
   version refuses to start on the old version's files.
 
