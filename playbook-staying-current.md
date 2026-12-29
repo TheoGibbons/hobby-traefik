@@ -12,7 +12,7 @@ when that stops.
 
 | Part | Job |
 |---|---|
-| [Renovate](https://docs.renovatebot.com/) | Opens the update pull requests, and merges the low-risk ones once CI passes |
+| [Renovate](https://docs.renovatebot.com/) | Puts updates on a branch, and merges the low-risk ones once CI passes |
 | [renovate-preset.json](renovate-preset.json) | The policy, shared by every project. Change it here, once |
 | Dependabot alerts | Tell Renovate which updates are security fixes. Dependabot's own pull requests stay off |
 | The project's CI | Decides whether an update is safe. Auto-merge is only as good as this |
@@ -22,12 +22,17 @@ when that stops.
 
 | Update | What happens |
 |---|---|
-| Minor, patch and image digest | One pull request in the first three days of the month, merged when CI passes |
-| Lock file refresh, for indirect dependencies | The same, in its own pull request |
-| Security fix | A pull request straight away; merged when CI passes, unless it is a major version |
-| Major version | A pull request, merged by a person |
-| Minor version of Python, Traefik or anything before 1.0 | A pull request, merged by a person |
-| Any database image | A pull request, merged by a person, because it restarts the database |
+| Minor, patch and image digest | One commit in the first three days of the month, merged when CI passes |
+| Lock file refresh, for indirect dependencies | The same, in its own commit |
+| Security fix | Straight away; merged when CI passes. A pull request if it is a major version |
+| Major version | Listed on the Dependency Dashboard until a person ticks it |
+| Minor version of Python, Traefik or anything before 1.0 | The same |
+| Any database image | The same, because it restarts the database |
+
+**A pull request means something needs you.** Everything else merges without one. You
+get one only when CI fails on an update, or when a security fix is too big to merge by
+itself. The Dependency Dashboard is an issue Renovate keeps in each repository; it can
+be ignored until server-health says a version has reached its end of life.
 
 - **Package releases wait 7 days**, because most malicious releases are caught sooner.
   Security fixes do not wait. Image digests do not either: popular tags are republished
@@ -36,7 +41,7 @@ when that stops.
   an idle project never picks it up. Pinned, a new base image is a commit, and a commit
   deploys.
 - **No CI, no auto-merge.** Renovate merges only after a status check has passed. A
-  repository without one gets pull requests and waits for a person.
+  repository without one gets a pull request that waits for a person.
 - **A database major version needs a dump and restore**, not only a new tag. The new
   version refuses to start on the old version's files.
 
@@ -49,13 +54,13 @@ when that stops.
    ```
 
 2. Add a CI job that starts the real image and requests its health URL. Tests alone
-   miss a broken base image or a missing file in the Dockerfile. Run it on
-   `pull_request`, and make `deploy` need it:
+   miss a broken base image or a missing file in the Dockerfile. Run it on Renovate's
+   branches, which have no pull request, and make `deploy` need it:
 
    ```yaml
    on:
      push:
-       branches: [main]
+       branches: [main, 'renovate/**']
      pull_request:
        branches: [main]
 
@@ -73,7 +78,7 @@ when that stops.
 
      deploy:
        needs: [test, image]
-       if: github.event_name != 'pull_request'
+       if: github.ref == 'refs/heads/main'
    ```
 
    Secrets marked `${VAR:?...}` need throwaway values in that job. Never give it real
@@ -92,7 +97,10 @@ when that stops.
    Choose **Only select repositories**: the app can write to what it can see, and a push
    to `main` deploys.
 
-5. Merge the first pull request by hand. It pins every image, so watch that deploy.
+   If Vercel builds the project, also stop it building Renovate's branches, in
+   `vercel.json`: `"git": {"deploymentEnabled": {"renovate/**": false}}`.
+
+5. Watch the first merge. It pins every image, so it redeploys everything.
 
 ## Prefer built-ins
 
@@ -111,8 +119,8 @@ This is for new code. Do not rewrite a working project to remove packages.
 
 ## What still needs a person
 
-- **Major versions.** Look through open Renovate pull requests monthly. One major a
-  month is easy; five at once is the problem this playbook exists to avoid.
+- **Major versions**, when server-health warns that one is near its end of life. Tick it
+  on the Dependency Dashboard, or hand the whole list to an LLM a few times a year.
 - **docker-rollout**, pinned with a checksum in `scripts/install-docker-rollout.sh`. Its
   new code should be read first, so Renovate leaves it alone.
 - **The server's Ubuntu release.** Security updates install themselves, and server-health
@@ -124,7 +132,7 @@ This is for new code. Do not rewrite a working project to remove packages.
 
 - The Dependency Dashboard issue Renovate opens in the repository lists the Dockerfile,
   Compose files, workflows and package files.
-- A pull request runs the `test` and `image` jobs and skips `deploy`.
+- A `renovate/**` branch runs the `test` and `image` jobs and skips `deploy`.
 - Breaking the Dockerfile on a branch makes `image` fail.
 - After an auto-merge, the deploy workflow runs and the site is on the new commit.
 - server-health's detailed response shows no `freshness:` warning for the project.

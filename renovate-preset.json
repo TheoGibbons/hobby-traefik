@@ -10,6 +10,7 @@
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "platformAutomerge": false,
+  "automergeType": "branch",
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
@@ -17,7 +18,7 @@
   },
   "packageRules": [
     {
-      "description": "One pull request a month for everything low-risk, merged once CI passes",
+      "description": "One commit a month for everything low-risk, merged once CI passes",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "monthly updates",
       "automerge": true
@@ -34,11 +35,17 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Majors wait on the Dependency Dashboard instead of opening pull requests",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Before 1.0 a minor release may break anything",
       "matchCurrentVersion": "/^v?0\\./",
       "matchUpdateTypes": ["minor"],
       "groupName": null,
-      "automerge": false
+      "automerge": false,
+      "dependencyDashboardApproval": true
     },
     {
       "description": "A new Python or Traefik minor can break things, unlike most minors",
@@ -46,14 +53,16 @@
       "matchPackageNames": ["python", "traefik"],
       "matchUpdateTypes": ["minor"],
       "groupName": null,
-      "automerge": false
+      "automerge": false,
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Any database update restarts the database, so a person picks the moment",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres", "mysql", "mariadb", "redis"],
       "groupName": "database image",
-      "automerge": false
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ]
 }
