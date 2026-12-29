@@ -84,6 +84,16 @@ be ignored until server-health says a version has reached its end of life.
    Secrets marked `${VAR:?...}` need throwaway values in that job. Never give it real
    ones. Run the project's tests in a `test` job beside it.
 
+   Put `concurrency` on the `deploy` job, not on the whole workflow, or a check on a
+   branch can cancel a deploy that is waiting. In the deploy command, take the server's
+   lock and keep the connection open while waiting for it. Renovate can update many
+   projects on the same day, and the server is too small for several builds at once:
+
+   ```bash
+   ssh ... -o ServerAliveInterval=30 "$EC2_USER@$EC2_HOST" \
+     'cd "$HOME/projects/<name>" && flock -w 1800 /tmp/hobby-deploy.lock bash ./scripts/deploy.sh'
+   ```
+
 3. Add `renovate.json`:
 
    ```json
@@ -91,6 +101,21 @@ be ignored until server-health says a version has reached its end of life.
      "$schema": "https://docs.renovatebot.com/renovate-schema.json",
      "extends": ["github>TheoGibbons/hobby-traefik:renovate-preset"]
    }
+   ```
+
+   If the repository also ships something CI cannot really test, such as an Android or
+   Windows app, hold those updates for a person. `remote-desktop`, `translator` and
+   `mysql-browser` do this:
+
+   ```json
+   "packageRules": [
+     {
+       "matchFileNames": ["android/**"],
+       "groupName": "Android app",
+       "automerge": false,
+       "dependencyDashboardApproval": true
+     }
+   ]
    ```
 
 4. Give the [Renovate app](https://github.com/apps/renovate) access to the repository.
