@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared update policy for every project. Explained in playbook-staying-current.md.",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "schedule": ["* * 1-3 * *"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["* * 1-3 * *"]
+  },
+  "packageRules": [
+    {
+      "description": "One pull request a month for everything low-risk, merged once CI passes",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "monthly updates",
+      "automerge": true
+    },
+    {
+      "description": "Image tags are republished too often to ever turn 7 days old",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Before 1.0 a minor release may break anything",
+      "matchCurrentVersion": "/^v?0\\./",
+      "matchUpdateTypes": ["minor"],
+      "groupName": null,
+      "automerge": false
+    },
+    {
+      "description": "A new Python or Traefik minor can break things, unlike most minors",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python", "traefik"],
+      "matchUpdateTypes": ["minor"],
+      "groupName": null,
+      "automerge": false
+    },
+    {
+      "description": "Any database update restarts the database, so a person picks the moment",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "mysql", "mariadb", "redis"],
+      "groupName": "database image",
+      "automerge": false
+    }
+  ]
+}

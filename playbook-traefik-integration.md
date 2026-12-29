@@ -101,6 +101,9 @@ shared proxy. It is specific enough to hand to an LLM with the target repository
 10. Mark every variable that has no safe default as required with `${VAR:?...}`
     so a missing secret fails `docker compose config` instead of the container.
     See "Required variables" below.
+11. Add the CI image check and `renovate.json`, so the project keeps itself updated
+    once work on it stops. Follow
+    [playbook-staying-current.md](playbook-staying-current.md).
 
 ## Base pattern
 
@@ -578,3 +581,5 @@ bash ~/projects/hobby-traefik/scripts/prune-stale-certs.sh
 - The verification checklist in
   [playbook-zero-downtime-deploys.md](playbook-zero-downtime-deploys.md) passes
   for every Traefik-routed service.
+- The verification checklist in
+  [playbook-staying-current.md](playbook-staying-current.md) passes.

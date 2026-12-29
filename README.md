@@ -11,6 +11,7 @@ This repository is also the store of runbooks the other projects follow:
 |---|---|
 | [playbook-traefik-integration.md](playbook-traefik-integration.md) | Adding a project to the shared proxy: overlays, ports, an optional password gate, a bare-domain redirect, required variables, line endings; and removing one |
 | [playbook-zero-downtime-deploys.md](playbook-zero-downtime-deploys.md) | Making a project's LIVE deploy swap releases without taking the site down |
+| [playbook-staying-current.md](playbook-staying-current.md) | Keeping a project updated after work on it stops: automatic updates, the CI check they rely on, and when to avoid a dependency |
 | [playbook-readme-standard.md](playbook-readme-standard.md) | How every project README opens: a short description, the link to start using it, the repo link, then the five deployment sections |
 | [templates/README.skeleton.md](templates/README.skeleton.md) | Fill-in-the-blanks README for a new project |
 
@@ -173,6 +174,7 @@ scripts/rotate-access-log.sh
 scripts/docker-cleanup.sh  weekly: old build cache and untagged images
 scripts/prune-stale-certs.sh
                            weekly: certificates for hostnames no longer served
+renovate-preset.json       update policy every project's renovate.json points to
 .gitattributes             pins LF endings so Windows checkouts stay runnable
 ```
 
