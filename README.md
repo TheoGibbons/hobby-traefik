@@ -178,8 +178,9 @@ scripts/prune-stale-certs.sh
 
 ## How it works
 
-Static configuration is read once at startup, so changes to `traefik.yml` need a
-container restart. Per-application routing is not here: it lives in labels on each
+Static configuration is read once at startup, so when `traefik.yml` has changed,
+`scripts/deploy.sh` replaces the container, and every site is unreachable for a few
+seconds. Per-application routing is not here: it lives in labels on each
 application's own containers and is picked up live.
 
 Production redirects HTTP to HTTPS globally and stores Let's Encrypt state in the

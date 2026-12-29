@@ -23,6 +23,12 @@ entryPoints:
 
   websecure:
     address: ':443'
+    transport:
+      respondingTimeouts:
+        # The longest a request, body included, may take to arrive. Traefik's
+        # default of 60 seconds cuts off large uploads on slower connections:
+        # shred-link accepts 100 MB.
+        readTimeout: 30m
 
   # Dashboard only. Published to 127.0.0.1 in docker-compose.yml, so it is
   # reachable through an SSH tunnel and from nowhere else.

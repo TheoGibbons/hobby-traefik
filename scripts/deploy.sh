@@ -71,4 +71,14 @@ fi
 compose=(docker compose --env-file /dev/null -f docker-compose.yml)
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 60
+
+# Traefik reads traefik.yml only at startup, and `up` does not notice that a
+# mounted file changed. Replace the container when the file is newer than it;
+# every site is unreachable for a few seconds. Comparing times rather than
+# commits means a deploy that failed before this point is made good by the next.
+started="$(docker inspect --format '{{.State.StartedAt}}' "$("${compose[@]}" ps --quiet traefik)")"
+if (( $(stat -c %Y traefik.yml) >= $(date -d "$started" +%s) )); then
+  echo "traefik.yml changed since Traefik started; replacing its container."
+  "${compose[@]}" up -d --force-recreate --wait --wait-timeout 60 traefik
+fi
 "${compose[@]}" ps
