@@ -2,20 +2,41 @@ name: Deploy to EC2
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'renovate/**']
   workflow_dispatch:
-
-concurrency:
-  group: hobby-traefik-production
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  # Starts Traefik and requests a page through it. Every site sits behind it, and
+  # Renovate merges updates to it on the strength of this.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash ./scripts/up-local.sh
+      - name: Route a request to a container
+        run: |
+          docker run -d --name routed --network traefik-public \
+            -l traefik.enable=true \
+            -l 'traefik.http.routers.routed.rule=Host(`routed.localhost`)' \
+            -l traefik.http.services.routed.loadbalancer.server.port=80 \
+            nginx:stable-alpine
+          curl -fsS -o /dev/null --retry 10 --retry-delay 1 --retry-all-errors \
+            -H 'Host: routed.localhost' http://127.0.0.1:8085/
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+
   deploy:
+    needs: image
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+    concurrency:
+      group: hobby-traefik-production
+      cancel-in-progress: false
     steps:
       - name: Configure SSH
         env:
@@ -27,11 +48,13 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
 
+      # The lock makes deploys take turns: the server is too small for several builds.
       - name: Deploy
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 \
             "$EC2_USER@$EC2_HOST" \
-            'cd "$HOME/projects/hobby-traefik" && bash ./scripts/deploy.sh'
+            'cd "$HOME/projects/hobby-traefik" && flock -w 1800 /tmp/hobby-deploy.lock bash ./scripts/deploy.sh'
