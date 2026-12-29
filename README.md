@@ -171,7 +171,7 @@ scripts/install-docker-rollout.sh
 scripts/install-cron.sh    installs the jobs below; run by deploy.sh
 scripts/rotate-access-log.sh
                            nightly: a new access log; days past three weeks deleted
-scripts/docker-cleanup.sh  weekly: old build cache and untagged images
+scripts/docker-cleanup.sh  nightly: build cache over 2 GB and untagged images
 scripts/prune-stale-certs.sh
                            weekly: certificates for hostnames no longer served
 renovate-preset.json       update policy every project's renovate.json points to
@@ -212,13 +212,14 @@ days past three weeks are deleted. Applications quote that period on their priva
 pages, so change them with it. `docker compose logs traefik` now shows only Traefik's
 own log, which Docker caps at three files of 10 MB.
 
-`scripts/deploy.sh` installs one nightly and two weekly jobs into the deploying
+`scripts/deploy.sh` installs two nightly jobs and a weekly one into the deploying
 user's crontab, with output in `journalctl -t hobby-traefik`:
 
 - **Nightly, 00:00 `scripts/rotate-access-log.sh`** starts the day's access log and
   deletes the days past three weeks.
-- **Sundays, 04:00 `scripts/docker-cleanup.sh`** removes build cache older than a week and
-  untagged images. It never touches volumes or stopped containers.
+- **Nightly, 04:00 `scripts/docker-cleanup.sh`** removes untagged images and all but the
+  newest 2 GB of build cache, as a day of updates to every project can fill the disk. It
+  never touches volumes or stopped containers.
 - **Sundays, 04:15 `scripts/prune-stale-certs.sh`** removes certificates for hostnames no
   application serves any more, from removed applications or changed URLs.
   Traefik otherwise keeps renewing them, and every renewal fails once the DNS

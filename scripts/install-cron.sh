@@ -6,9 +6,9 @@
 # Every night:
 #   00:00  rotate-access-log.sh    a new access log for the day; days past
 #                                  three weeks deleted
+#   04:00  docker-cleanup.sh       build cache over 2 GB, and untagged images
 #
 # Sundays, at a quiet hour:
-#   04:00  docker-cleanup.sh       build cache and untagged images
 #   04:15  prune-stale-certs.sh    certificates for hostnames no longer served
 #                                  (restarts Traefik for a few seconds, and only
 #                                  when there is something to remove)
@@ -22,7 +22,7 @@ end='# END hobby-traefik'
 
 block="$begin
 0 0 * * * bash $repo_dir/scripts/rotate-access-log.sh 2>&1 | logger -t hobby-traefik
-0 4 * * 0 bash $repo_dir/scripts/docker-cleanup.sh 2>&1 | logger -t hobby-traefik
+0 4 * * * bash $repo_dir/scripts/docker-cleanup.sh 2>&1 | logger -t hobby-traefik
 15 4 * * 0 bash $repo_dir/scripts/prune-stale-certs.sh 2>&1 | logger -t hobby-traefik
 $end"
 
