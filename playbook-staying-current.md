@@ -118,6 +118,11 @@ be ignored until server-health says a version has reached its end of life.
    ]
    ```
 
+   If work happens on another branch and `main` moves only at a release, add
+   `"baseBranchPatterns": ["develop"]`, or updates merged to `main` pull the two apart.
+   Renovate still reads `renovate.json` from `main`. `cacheline` does this. Its CI is also
+   long and billed, so a cheaper workflow checks Renovate's branches.
+
 4. Give the [Renovate app](https://github.com/apps/renovate) access to the repository.
    Choose **Only select repositories**: the app can write to what it can see, and a push
    to `main` deploys.
