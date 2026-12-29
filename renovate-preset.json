@@ -25,7 +25,12 @@
     {
       "description": "Image tags are republished too often to ever turn 7 days old",
       "matchDatasources": ["docker"],
-      "matchUpdateTypes": ["digest", "pinDigest"],
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Pinning keeps the version already in use, so there is nothing to wait for",
+      "matchUpdateTypes": ["pin", "pinDigest"],
       "minimumReleaseAge": null
     },
     {
